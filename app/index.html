@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WordCop</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a84ff">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="app.css">
+<style id="themeCss"></style>
+<style id="pageCss"></style>
+</head>
+<body>
+<div id="app">
+  <header class="titlebar">
+    <div class="logo" title="WordCop"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M20 4c-6 1-11 6-13 13l-2 3M9 15c3 0 6-1 8-4"/></svg></div>
+    <label class="autosave" title="AutoSpeichern"><span>AutoSpeichern</span><input type="checkbox" id="autoSave" checked><i></i></label>
+    <div class="qat"><button class="qb" id="qSave" title="Speichern (Strg+S)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7M7 3v4a1 1 0 0 0 1 1h7"/></svg></button><button class="qb" id="qUndo" title="Rückgängig (Strg+Z)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="qb" id="qRedo" title="Wiederholen (Strg+Y)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><button class="qb" id="qMore" title="Symbolleiste für den Schnellzugriff"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div>
+    <div class="docTitle"><input id="docName" aria-label="Dokumentname" spellcheck="false"><span id="saveState" class="saveState">Gespeichert</span></div>
+    <div class="cmdWrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="cmdQ" placeholder="Suchen (Alt+M)" aria-label="Befehle und Dokument durchsuchen" autocomplete="off"><div id="cmdRes" class="menu cmdRes off"></div></div>
+    <span class="grow"></span>
+    <select id="modeSel" class="modeSel" title="Bearbeitungsmodus"><option value="edit">✎ Bearbeiten</option><option value="review">⟲ Überprüfen</option><option value="view">👁 Anzeigen</option></select>
+    <button class="tbtn" id="qCmts" title="Kommentare"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Kommentare</span><b id="cmtBtnCount"></b></button>
+    <button class="tbtn pri" id="qShare" title="Freigeben"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg><span>Freigeben</span></button>
+    <button class="qb" id="qTheme" title="Hell/Dunkel umschalten"></button>
+  </header>
+  <nav class="tabs" id="tabs" aria-label="Menüband"></nav>
+  <div class="ribbon" id="ribbon"></div>
+  <div class="work">
+    <aside id="navPane" class="pane left off" aria-label="Navigation"><div class="paneHead"><b>Navigation</b><button class="dx" id="navClose" aria-label="Schließen">✕</button></div><div class="navSearch"><input type="search" id="navQ" placeholder="Dokument durchsuchen"></div><div class="navTabs" id="navTabs"><button data-nt="heads" class="on">Überschriften</button><button data-nt="pages">Seiten</button><button data-nt="results">Ergebnisse</button></div><div id="navBody" class="paneBody"></div></aside>
+    <main class="desk" id="desk">
+      <div class="zoomWrap" id="zw">
+        <div class="ruler" id="ruler"></div>
+        <div class="pageRow">
+          <div class="sheetBox" id="sheetBox">
+            <div id="pages" class="pagesLayer"></div>
+            <article id="ed" class="sheet docroot" contenteditable="true" spellcheck="true" lang="de-AT" aria-label="Dokument"></article>
+            <div id="lineNums" class="lineNums"></div>
+            <svg id="ink" class="ink"></svg>
+            <div id="handles"></div>
+          </div>
+          <aside id="cmts" class="off" aria-label="Kommentare"></aside>
+        </div>
+      </div>
+    </main>
+    <aside id="sidePane" class="pane right off"><div class="paneHead"><b id="spTitle"></b><button class="dx" id="spClose" aria-label="Schließen">✕</button></div><div id="spBody" class="paneBody"></div></aside>
+  </div>
+  <div id="split" class="splitView off"><div class="paneHead"><b id="splitTitle"></b><button class="dx" id="splitClose" aria-label="Schließen">✕</button></div><div id="splitBody"></div></div>
+  <footer class="status statusbar">
+    <button id="statusPages" class="sb">Seite 1 von 1</button><button id="statusWords" class="sb">0 Wörter</button><span id="statusChars" class="sb dim">0 Zeichen</span><button id="statusLang" class="sb">Deutsch (Österreich)</button><button id="statusA11y" class="sb">Barrierefreiheit: Untersuchen</button><button id="trackBadge" class="sb badge">Nachverfolgung: Ein</button>
+    <span class="grow"></span>
+    <button id="stFocus" class="sb ic" title="Fokus">⛶ Fokus</button>
+    <button class="vbtn" data-v="read" title="Lesemodus"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg></button><button class="vbtn on" data-v="print" title="Seitenlayout"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/></svg></button><button class="vbtn" data-v="web" title="Weblayout"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></button>
+    <button id="zoomMinus" class="sb ic" aria-label="Verkleinern">−</button><input type="range" id="zoomR" min="10" max="500" value="100" aria-label="Zoom"><button id="zoomPlus" class="sb ic" aria-label="Vergrößern">+</button><button id="zoomV" class="sb">100 %</button>
+  </footer>
+</div>
+<div id="backstage" class="backstage off"><nav id="bsNav"></nav><section id="bsBody"></section></div>
+<div id="reader" class="reader off"><div class="readBar"><button class="btn" id="readTools">Extras ▾</button><button class="btn" id="readView">Ansicht ▾</button><span class="grow"></span><span id="readPos" class="muted"></span><span class="grow"></span><button class="btn" id="readEdit">Dokument bearbeiten</button><button class="btn" id="readClose" aria-label="Schließen">✕</button></div><button class="readNav l" id="readPrev" aria-label="Zurück">‹</button><div id="readBody"></div><button class="readNav r" id="readNext" aria-label="Weiter">›</button></div>
+<div id="miniBar" class="miniBar off"></div>
+<div id="lineFocus" class="lineFocus off"></div>
+<div id="printWm" class="printWm"></div>
+<div class="busy" id="busy"><div><span class="spin"></span><span id="busyTxt">Bitte warten …</span></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="vendor/lucide.min.js"></script>
+<script src="vendor/mammoth.browser.min.js"></script>
+<script src="vendor/jszip.min.js"></script>
+<script src="vendor/html2pdf.bundle.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/ribbon.js"></script>
+<script src="js/start.js"></script>
+<script src="js/insert.js"></script>
+<script src="js/page.js"></script>
+<script src="js/refs.js"></script>
+<script src="js/review.js"></script>
+<script src="js/tables.js"></script>
+<script src="js/mail.js"></script>
+<script src="js/io.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
